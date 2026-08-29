@@ -88,7 +88,7 @@ export default async function FinancialsOverviewPage({
         />
       </div>
 
-      <div className="mt-6 grid gap-4 sm:grid-cols-2">
+      <div className="mt-6 grid gap-4 sm:grid-cols-3">
         <Link
           href={`/businesses/${id}/financials/startup-costs`}
           className="rounded-xl border border-border bg-card p-5 transition-colors hover:border-primary/40"
@@ -112,6 +112,19 @@ export default async function FinancialsOverviewPage({
           </p>
           <span className="mt-3 flex items-center gap-1 text-sm font-medium text-primary">
             {revenue ? "Continue" : "Start"}
+            <ArrowRight className="h-3.5 w-3.5" />
+          </span>
+        </Link>
+        <Link
+          href={`/businesses/${id}/financials/projections`}
+          className="rounded-xl border border-border bg-card p-5 transition-colors hover:border-primary/40"
+        >
+          <p className="font-medium text-foreground">Financial Projections</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            A 12-month P&amp;L scenario with conservative/base/optimistic growth.
+          </p>
+          <span className="mt-3 flex items-center gap-1 text-sm font-medium text-primary">
+            {revenue?.monthly_growth_rate ? "Continue" : "Start"}
             <ArrowRight className="h-3.5 w-3.5" />
           </span>
         </Link>

@@ -100,8 +100,131 @@ export const VALUE_PROP_FIELDS: ModuleField[] = [
   },
 ];
 
+export const MARKET_FIELDS: ModuleField[] = [
+  {
+    key: "industry",
+    question: "What industry are you in, and how would you describe the market today?",
+    whyItMatters: "A quick snapshot of the category grounds everything else in this module.",
+    example: "Direct-to-consumer home décor — a large, fragmented market with no dominant player.",
+    type: "textarea",
+  },
+  {
+    key: "geography",
+    question: "Where are you operating, and where might you expand?",
+    example: "Starting online, shipping nationwide, with an eye on local pop-ups in year two.",
+    type: "textarea",
+  },
+  {
+    key: "trends",
+    question: "What trends are working in your favor right now?",
+    whyItMatters: "Timing is a real advantage — but only if you can point to evidence, not a hunch.",
+    example: "Growing consumer preference for locally-made, story-driven products over mass import goods.",
+    type: "textarea",
+  },
+  {
+    key: "market_opportunity",
+    question: "How big is the opportunity, realistically?",
+    whyItMatters: "Be specific about what you actually know versus what you're estimating — track this as an assumption below if you don't have a hard source yet.",
+    example: "No reliable public market-size data found; treating $2M in reachable local demand as an assumption to validate.",
+    type: "textarea",
+  },
+];
+
+export const BUSINESS_MODEL_FIELDS: ModuleField[] = [
+  {
+    key: "customer_segments",
+    question: "Customer segments — who are you creating value for?",
+    whyItMatters: "Who is your most important customer? You may be serving more than one group.",
+    example: "Primary: home-decor shoppers aged 28-45. Secondary: interior designers sourcing for clients.",
+    type: "textarea",
+  },
+  {
+    key: "value_proposition",
+    question: "Value proposition — what value do you deliver?",
+    whyItMatters: "Pulled from your Value Proposition module — restate it briefly in the context of the business model.",
+    example: "One-of-a-kind, maker-named home décor delivered in days, not weeks.",
+    type: "textarea",
+  },
+  {
+    key: "channels",
+    question: "Channels — how do customers discover, evaluate, and buy from you?",
+    example: "Organic Instagram and Pinterest for discovery, direct website for purchase.",
+    type: "textarea",
+  },
+  {
+    key: "customer_relationships",
+    question: "Customer relationships — what kind of relationship does each segment expect?",
+    example: "Self-service online, with a responsive support inbox for order issues.",
+    type: "textarea",
+  },
+  {
+    key: "revenue_streams",
+    question: "Revenue streams — what do customers actually pay for, and how?",
+    example: "One-time product sales, paid in full at checkout.",
+    type: "textarea",
+  },
+  {
+    key: "key_resources",
+    question: "Key resources — what do you need to make the value proposition happen?",
+    example: "Relationships with 12 independent ceramicists, a small warehouse, and the storefront platform.",
+    type: "textarea",
+  },
+  {
+    key: "key_activities",
+    question: "Key activities — what must you do well, operationally?",
+    example: "Sourcing new makers, curating the catalog, and fulfilling orders within 48 hours.",
+    type: "textarea",
+  },
+  {
+    key: "key_partners",
+    question: "Key partners — who can do this better than you, or cheaper?",
+    example: "A regional fulfillment partner for shipping, and a payments provider.",
+    type: "textarea",
+  },
+  {
+    key: "cost_structure",
+    question: "Cost structure — what are the most important costs to run this?",
+    whyItMatters: "Use the Financials module for exact numbers — this is the narrative version.",
+    example: "Maker payouts are the largest cost, followed by shipping and platform fees.",
+    type: "textarea",
+  },
+];
+
+export const MARKETING_FIELDS: ModuleField[] = [
+  {
+    key: "audience_channels",
+    question: "Where does your target customer already spend attention?",
+    whyItMatters: "Match your channel to where your customer already is — don't guess based on where marketing \"usually\" happens.",
+    example: "Instagram and Pinterest, plus home-decor blogs and newsletters.",
+    type: "textarea",
+  },
+  {
+    key: "core_promise",
+    question: "What's your core promise to customers?",
+    example: "Get a one-of-a-kind piece from a named local maker, delivered in under a week.",
+    type: "textarea",
+  },
+  {
+    key: "primary_channel",
+    question: "Which one channel will you focus on first, and why?",
+    whyItMatters: "Prove one channel works before spreading thin across many.",
+    example: "Organic Instagram — it's free, matches our visual product, and where our first customers already follow similar brands.",
+    type: "textarea",
+  },
+  {
+    key: "monthly_budget",
+    question: "What's your monthly marketing budget?",
+    whyItMatters: "Even $0 is a real answer — it just means your first channel needs to be organic.",
+    example: "$300/month, mostly on content creation and the occasional boosted post.",
+    type: "text",
+  },
+];
+
 export const REQUIRED_FIELDS_BY_SECTION: Partial<Record<BuilderSectionKey, string[]>> = {
   idea: IDEA_FIELDS.map((f) => f.key),
   customer: CUSTOMER_FIELDS.map((f) => f.key),
   value_proposition: VALUE_PROP_FIELDS.map((f) => f.key),
+  market: MARKET_FIELDS.map((f) => f.key),
+  marketing: MARKETING_FIELDS.map((f) => f.key),
+  business_model: BUSINESS_MODEL_FIELDS.map((f) => f.key),
 };

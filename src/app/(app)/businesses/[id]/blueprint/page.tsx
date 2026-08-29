@@ -12,6 +12,8 @@ import {
   getAllAssumptions,
   getExpenses,
   getRevenueAssumptions,
+  getCompetitors,
+  getTasks,
 } from "@/lib/data/business";
 import { buildBlueprint } from "@/lib/blueprint/build";
 
@@ -19,26 +21,49 @@ export const metadata: Metadata = { title: "Business Blueprint" };
 
 export default async function BlueprintPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [business, completion, ideaAnswers, customerAnswers, valuePropAnswers, assumptions, expenses, revenue] =
-    await Promise.all([
-      getBusinessOrNotFound(id),
-      getBuilderCompletion(id),
-      getAnswersMap(id, "idea"),
-      getAnswersMap(id, "customer"),
-      getAnswersMap(id, "value_proposition"),
-      getAllAssumptions(id),
-      getExpenses(id),
-      getRevenueAssumptions(id),
-    ]);
+  const [
+    business,
+    completion,
+    ideaAnswers,
+    customerAnswers,
+    valuePropAnswers,
+    marketAnswers,
+    competitors,
+    businessModelAnswers,
+    marketingAnswers,
+    assumptions,
+    expenses,
+    revenue,
+    tasks,
+  ] = await Promise.all([
+    getBusinessOrNotFound(id),
+    getBuilderCompletion(id),
+    getAnswersMap(id, "idea"),
+    getAnswersMap(id, "customer"),
+    getAnswersMap(id, "value_proposition"),
+    getAnswersMap(id, "market"),
+    getCompetitors(id),
+    getAnswersMap(id, "business_model"),
+    getAnswersMap(id, "marketing"),
+    getAllAssumptions(id),
+    getExpenses(id),
+    getRevenueAssumptions(id),
+    getTasks(id),
+  ]);
 
   const blueprint = buildBlueprint({
     business,
     ideaAnswers,
     customerAnswers,
     valuePropAnswers,
+    marketAnswers,
+    competitors,
+    businessModelAnswers,
+    marketingAnswers,
     assumptions,
     expenses,
     revenue,
+    tasks,
   });
 
   const isEmpty = blueprint.sections.length <= 1;

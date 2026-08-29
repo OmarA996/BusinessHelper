@@ -82,6 +82,27 @@ export async function getRevenueAssumptions(businessId: string) {
   return data;
 }
 
+export async function getTasks(businessId: string) {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("business_tasks")
+    .select("*")
+    .eq("business_id", businessId)
+    .order("position", { ascending: true })
+    .order("created_at", { ascending: true });
+  return data ?? [];
+}
+
+export async function getCompetitors(businessId: string) {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("business_competitors")
+    .select("*")
+    .eq("business_id", businessId)
+    .order("created_at", { ascending: true });
+  return data ?? [];
+}
+
 function completionFromAnswers(
   answers: Record<string, string>,
   requiredKeys: string[],
@@ -96,17 +117,35 @@ export interface BuilderCompletion {
   idea: SectionCompletion;
   customer: SectionCompletion;
   "value-proposition": SectionCompletion;
+  market: SectionCompletion;
+  "business-model": SectionCompletion;
   financials: SectionCompletion;
+  marketing: SectionCompletion;
+  launch: SectionCompletion;
   [key: string]: SectionCompletion | undefined;
 }
 
 export async function getBuilderCompletion(businessId: string): Promise<BuilderCompletion> {
-  const [ideaAnswers, customerAnswers, valuePropAnswers, expenses, revenue] = await Promise.all([
+  const [
+    ideaAnswers,
+    customerAnswers,
+    valuePropAnswers,
+    marketAnswers,
+    businessModelAnswers,
+    marketingAnswers,
+    expenses,
+    revenue,
+    tasks,
+  ] = await Promise.all([
     getAnswersMap(businessId, "idea"),
     getAnswersMap(businessId, "customer"),
     getAnswersMap(businessId, "value_proposition"),
+    getAnswersMap(businessId, "market"),
+    getAnswersMap(businessId, "business_model"),
+    getAnswersMap(businessId, "marketing"),
     getExpenses(businessId),
     getRevenueAssumptions(businessId),
+    getTasks(businessId),
   ]);
 
   const hasExpenses = expenses.length > 0;
@@ -115,6 +154,14 @@ export async function getBuilderCompletion(businessId: string): Promise<BuilderC
   if (hasExpenses && hasPricing) financials = "complete";
   else if (hasExpenses || hasPricing) financials = "in_progress";
 
+  const preLaunchTasks = tasks.filter((t) => t.phase === "pre_launch");
+  let launch: SectionCompletion = "not_started";
+  if (preLaunchTasks.length > 0) {
+    launch = preLaunchTasks.every((t) => t.status === "done") ? "complete" : "in_progress";
+  } else if (tasks.length > 0) {
+    launch = "in_progress";
+  }
+
   return {
     idea: completionFromAnswers(ideaAnswers, REQUIRED_FIELDS_BY_SECTION.idea ?? []),
     customer: completionFromAnswers(customerAnswers, REQUIRED_FIELDS_BY_SECTION.customer ?? []),
@@ -122,6 +169,13 @@ export async function getBuilderCompletion(businessId: string): Promise<BuilderC
       valuePropAnswers,
       REQUIRED_FIELDS_BY_SECTION.value_proposition ?? [],
     ),
+    market: completionFromAnswers(marketAnswers, REQUIRED_FIELDS_BY_SECTION.market ?? []),
+    "business-model": completionFromAnswers(
+      businessModelAnswers,
+      REQUIRED_FIELDS_BY_SECTION.business_model ?? [],
+    ),
     financials,
+    marketing: completionFromAnswers(marketingAnswers, REQUIRED_FIELDS_BY_SECTION.marketing ?? []),
+    launch,
   };
 }

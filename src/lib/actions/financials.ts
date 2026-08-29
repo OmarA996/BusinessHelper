@@ -122,3 +122,37 @@ export async function saveRevenueAssumptions(input: {
   revalidatePath(`/businesses/${parsed.data.businessId}`);
   return { ok: true as const };
 }
+
+const growthAssumptionsSchema = z.object({
+  businessId: z.uuid(),
+  targetMonthlyUnits: z.number().int().min(0),
+  monthlyGrowthRate: z.number().min(-1).max(5),
+  startingCashCents: z.number().int().min(0),
+});
+
+export async function saveGrowthAssumptions(input: {
+  businessId: string;
+  targetMonthlyUnits: number;
+  monthlyGrowthRate: number;
+  startingCashCents: number;
+}) {
+  await requireUser();
+  const parsed = growthAssumptionsSchema.safeParse(input);
+  if (!parsed.success) return { ok: false as const };
+
+  const supabase = await createClient();
+  const { error } = await supabase.from("business_revenue_assumptions").upsert(
+    {
+      business_id: parsed.data.businessId,
+      target_monthly_units: parsed.data.targetMonthlyUnits,
+      monthly_growth_rate: parsed.data.monthlyGrowthRate,
+      starting_cash_cents: parsed.data.startingCashCents,
+    },
+    { onConflict: "business_id" },
+  );
+
+  if (error) return { ok: false as const };
+  revalidatePath(`/businesses/${parsed.data.businessId}/financials/projections`);
+  revalidatePath(`/businesses/${parsed.data.businessId}/financials/break-even`);
+  return { ok: true as const };
+}

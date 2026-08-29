@@ -10,9 +10,13 @@ import {
 import { formatCurrency, formatPercent } from "@/lib/format";
 import { BUSINESS_TYPE_LABELS, BUSINESS_STAGE_LABELS } from "@/lib/data/business-types";
 import { EVIDENCE_STATUS_LABELS, CONFIDENCE_LABELS } from "@/lib/data/evidence";
+import { BUSINESS_MODEL_FIELDS } from "@/lib/data/module-fields";
+import { TASK_PHASE_LABELS, TASK_PHASE_ORDER } from "@/lib/data/task-presets";
 
 type Assumption = Tables<"business_assumptions">;
 type Expense = Tables<"business_expenses">;
+type Competitor = Tables<"business_competitors">;
+type Task = Tables<"business_tasks">;
 type RevenueAssumptions = Tables<"business_revenue_assumptions"> | null;
 
 export interface BlueprintSection {
@@ -38,17 +42,27 @@ export function buildBlueprint({
   ideaAnswers,
   customerAnswers,
   valuePropAnswers,
+  marketAnswers,
+  competitors,
+  businessModelAnswers,
+  marketingAnswers,
   assumptions,
   expenses,
   revenue,
+  tasks,
 }: {
   business: Business;
   ideaAnswers: Record<string, string>;
   customerAnswers: Record<string, string>;
   valuePropAnswers: Record<string, string>;
+  marketAnswers: Record<string, string>;
+  competitors: Competitor[];
+  businessModelAnswers: Record<string, string>;
+  marketingAnswers: Record<string, string>;
   assumptions: Assumption[];
   expenses: Expense[];
   revenue: RevenueAssumptions;
+  tasks: Task[];
 }): Blueprint {
   const sections: BlueprintSection[] = [];
 
@@ -82,6 +96,38 @@ export function buildBlueprint({
 
   if (valuePropAnswers.statement) {
     sections.push({ heading: "Value Proposition", paragraphs: [valuePropAnswers.statement] });
+  }
+
+  const marketParagraphs = [
+    marketAnswers.industry,
+    marketAnswers.geography ? `Geography: ${marketAnswers.geography}` : "",
+    marketAnswers.trends ? `Trends: ${marketAnswers.trends}` : "",
+    marketAnswers.market_opportunity ? `Opportunity: ${marketAnswers.market_opportunity}` : "",
+  ].filter(Boolean);
+  if (marketParagraphs.length > 0) {
+    sections.push({ heading: "Market", paragraphs: marketParagraphs });
+  }
+
+  if (competitors.length > 0) {
+    sections.push({
+      heading: "Competition",
+      paragraphs: competitors
+        .filter((c) => c.name)
+        .map((c) => {
+          const parts = [c.name];
+          if (c.price_cents) parts.push(`priced at ${formatCurrency(c.price_cents, business.currency)}`);
+          if (c.positioning) parts.push(`positioned as "${c.positioning}"`);
+          if (c.strengths) parts.push(`strong on: ${c.strengths}`);
+          if (c.weaknesses) parts.push(`weak on: ${c.weaknesses}`);
+          return parts.join(" — ");
+        }),
+    });
+  }
+
+  const businessModelParagraphs = BUSINESS_MODEL_FIELDS.filter((f) => businessModelAnswers[f.key])
+    .map((f) => `${f.question.split(" — ")[0]}: ${businessModelAnswers[f.key]}`);
+  if (businessModelParagraphs.length > 0) {
+    sections.push({ heading: "Business Model", paragraphs: businessModelParagraphs });
   }
 
   if (expenses.length > 0) {
@@ -127,6 +173,16 @@ export function buildBlueprint({
     sections.push({ heading: "Pricing & Unit Economics", paragraphs });
   }
 
+  const marketingParagraphs = [
+    marketingAnswers.channels ? `Channels: ${marketingAnswers.channels}` : "",
+    marketingAnswers.primary_channel,
+    marketingAnswers.core_promise ? `Core promise: ${marketingAnswers.core_promise}` : "",
+    marketingAnswers.monthly_budget ? `Monthly budget: ${marketingAnswers.monthly_budget}` : "",
+  ].filter(Boolean);
+  if (marketingParagraphs.length > 0) {
+    sections.push({ heading: "Marketing Strategy", paragraphs: marketingParagraphs });
+  }
+
   if (assumptions.length > 0) {
     sections.push({
       heading: "Assumptions",
@@ -150,12 +206,25 @@ export function buildBlueprint({
     }
   }
 
+  if (tasks.length > 0) {
+    sections.push({
+      heading: "Launch Roadmap",
+      paragraphs: TASK_PHASE_ORDER.filter((phase) => tasks.some((t) => t.phase === phase)).map((phase) => {
+        const phaseTasks = tasks.filter((t) => t.phase === phase);
+        const done = phaseTasks.filter((t) => t.status === "done").length;
+        return `${TASK_PHASE_LABELS[phase]}: ${done}/${phaseTasks.length} done — ${phaseTasks.map((t) => (t.status === "done" ? `✓ ${t.title}` : t.title)).join("; ")}`;
+      }),
+    });
+  }
+
   const nextActions: string[] = [];
   if (!ideaAnswers.description) nextActions.push("Complete the Idea module.");
   if (!customerAnswers.primary_customer) nextActions.push("Define your primary customer.");
   if (!valuePropAnswers.statement) nextActions.push("Draft your value proposition statement.");
   if (expenses.length === 0) nextActions.push("Estimate your startup costs.");
   if (!revenue || revenue.price_cents === 0) nextActions.push("Set your price and break-even assumptions.");
+  if (competitors.length === 0) nextActions.push("Add at least one real competitor.");
+  if (marketingParagraphs.length === 0) nextActions.push("Plan your marketing strategy.");
   const unvalidated = assumptions.filter((a) => a.validation_status === "unvalidated").slice(0, 3);
   for (const a of unvalidated) {
     nextActions.push(`Validate the assumption "${a.label}"${a.validation_method ? ` — ${a.validation_method}` : "."}`);

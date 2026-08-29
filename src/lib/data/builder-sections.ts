@@ -30,13 +30,13 @@ export const BUILDER_NAV_SECTIONS: BuilderNavSection[] = [
     id: "market",
     label: "Market",
     description: "Understand your market and how you compare to competitors.",
-    status: "planned",
+    status: "built",
   },
   {
     id: "business-model",
     label: "Business Model",
     description: "Map how the business creates, delivers, and captures value.",
-    status: "planned",
+    status: "built",
   },
   {
     id: "financials",
@@ -48,7 +48,7 @@ export const BUILDER_NAV_SECTIONS: BuilderNavSection[] = [
     id: "marketing",
     label: "Marketing",
     description: "Plan how customers will find and choose you.",
-    status: "planned",
+    status: "built",
   },
   {
     id: "operations",
@@ -60,7 +60,7 @@ export const BUILDER_NAV_SECTIONS: BuilderNavSection[] = [
     id: "launch",
     label: "Launch Plan",
     description: "Turn the plan into a concrete pre-launch and launch checklist.",
-    status: "planned",
+    status: "built",
   },
 ];
 

@@ -19,18 +19,26 @@ intentionally not built yet.
   - **Customer** — primary customer, current alternative, problem frequency, customer job
   - **Value Proposition** — benefit / alternative / differentiation, with an auto-drafted
     statement you edit and approve
+  - **Market & Competition** — industry/geography/trends/opportunity plus a competitor tracker
+    (price, positioning, strengths/weaknesses, source)
+  - **Business Model** — the 9 Business Model Canvas blocks, in Guided, visual Canvas, and
+    readable Summary views
   - **Financials** — a Startup Cost Estimator (one-time / pre-launch / working capital +
-    contingency) and a Pricing & Break-Even calculator, both wired to a single, unit-tested
-    calculation engine
-  - **Assumptions Center** — every claim in Customer and Value Proposition can be tagged with an
-    evidence status, confidence level, and validation plan, so the app never quietly treats a
-    guess as a fact
+    contingency), a Pricing & Break-Even calculator, and a 12-month Financial Projections model
+    (conservative/base/optimistic scenarios, cash balance, break-even month, financial-risk
+    warnings) — all wired to a single, unit-tested calculation engine
+  - **Marketing** — acquisition channel selector, funnel diagram, positioning, and budget
+  - **Launch Plan** — a pre-launch / launch / post-launch checklist, seeded from a starter
+    template and fully editable
+  - **Assumptions Center** — every claim in Customer, Value Proposition, and Marketing can be
+    tagged with an evidence status, confidence level, and validation plan, so the app never
+    quietly treats a guess as a fact
   - **Business Blueprint** — compiled automatically from what's actually been filled in (nothing
-    fabricated), with Print and Copy-as-Markdown
+    fabricated) across every module above, with Print and Copy-as-Markdown
 - **Business Readiness score** — % of Blueprint sections complete; explicitly not a "success
   probability."
-- Market, Business Model, Marketing, Operations, and Launch Plan appear in the Builder's roadmap
-  with an honest "coming in a future update" state rather than a fake filled-in page.
+- **Operations** is the one remaining module with an honest "coming in a future update" roadmap
+  page rather than a fake filled-in page (see [Roadmap](#roadmap)).
 
 ## Tech stack
 
@@ -86,7 +94,9 @@ src/
     marketing/            Header, footer, template/article cards
     auth/                 Login/signup forms, Google button
     builder/               BuilderShell, StepIndicator, QuestionCard, AnswerField,
-                            AssumptionTracker, StartupCostEditor, BreakEvenEditor
+                            AssumptionTracker, StartupCostEditor, BreakEvenEditor,
+                            FinancialModel, CompetitorEditor, BusinessModelCanvas,
+                            ChannelSelector, LaunchPlanEditor
     dashboard/              MetricCard
     shared/                  Logo, Container, EmptyState, ErrorState
   lib/
@@ -121,11 +131,11 @@ supabase/migrations/                  SQL schema + RLS policies + seed data
 
 Explicitly out of scope for this pass — see the original product spec for full detail:
 
-- **Market, Business Model, Marketing, Operations, Launch Plan** builder modules (currently honest
-  placeholders)
-- **Full financial model**: 12/24/36-month P&L, cash flow, conservative/base/optimistic scenarios
-  (the calculation engine already supports monthly projections — `projectMonthlyPL` — the UI for
-  it doesn't exist yet)
+- **Operations** builder module (suppliers, inventory, fulfillment, people, tech stack) — the one
+  remaining honest placeholder; needs its own tables (`business_suppliers` / inventory) beyond
+  what's in `supabase/migrations/` today
+- **24/36-month projections**, richer seasonality UI — the engine (`projectMonthlyPL`) already
+  supports a `seasonalityMultipliers` array; only the 12-month/3-scenario UI exists so far
 - **AI features**: "Improve my idea," AI Business Review, market research assistance — all
   deliberately excluded from Phase 1 per the product principle that the core product must be
   useful without AI

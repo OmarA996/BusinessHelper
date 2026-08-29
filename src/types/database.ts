@@ -226,6 +226,8 @@ export interface Database {
           fixed_costs_cents: number;
           target_monthly_units: number | null;
           contingency_percent: number;
+          monthly_growth_rate: number;
+          starting_cash_cents: number;
           created_at: string;
           updated_at: string;
         };
